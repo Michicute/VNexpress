@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Login</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <h1>Đăng nhập</h1>
+
+  {{if .Error}}
+    <div class="card" style="color: red;">{{.Error}}</div>
+  {{end}}
+
+  <form method="post" action="/login">
+    <label>
+      Email
+      <input name="email" type="email" value="admin@example.com">
+    </label>
+
+    <br><br>
+
+    <label>
+      Password
+      <input name="password" type="password" value="Admin123!">
+    </label>
+
+    <br><br>
+
+    <button type="submit">Đăng nhập</button>
+  </form>
+</body>
+</html>

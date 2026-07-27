@@ -1,0 +1,123 @@
+body {
+  font-family: Arial, sans-serif;
+  max-width: 920px;
+  margin: 40px auto;
+  padding: 0 20px;
+  color: #222;
+}
+
+input, textarea, button {
+  font: inherit;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 10px;
+  margin-top: 6px;
+  box-sizing: border-box;
+}
+
+button {
+  padding: 10px 14px;
+  cursor: pointer;
+}
+
+.card {
+  border: 1px solid #ddd;
+  padding: 16px;
+  border-radius: 8px;
+  margin: 12px 0;
+}
+
+.message {
+  white-space: pre-wrap;
+  border-bottom: 1px solid #eee;
+  padding: 12px 0;
+}
+
+.role {
+  font-weight: bold;
+}
+
+.chat-layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.sidebar {
+  border-right: 1px solid #eee;
+  padding-right: 16px;
+}
+
+.session-card {
+  border: 1px solid #ddd;
+  padding: 12px;
+  border-radius: 8px;
+  margin: 10px 0;
+}
+
+.session-card.active {
+  border-color: #0b57d0;
+  background: #eef4ff;
+}
+
+.session-title {
+  font-weight: bold;
+  text-decoration: none;
+  color: #0b57d0;
+}
+
+.chat-box {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.chat-message {
+  border: 1px solid #e5e5e5;
+  border-radius: 10px;
+  padding: 14px;
+  background: #fff;
+}
+
+.chat-message.user {
+  background: #f7f9ff;
+  border-color: #dbe6ff;
+}
+
+.chat-message.assistant {
+  background: #fbfbfb;
+}
+
+.chat-role {
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.chat-content {
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+
+.chat-content a {
+  color: #0b57d0;
+  font-weight: bold;
+}
+
+.chat-form {
+  margin-bottom: 24px;
+}
+
+.delete-button {
+  margin-top: 8px;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+}
+
+.delete-button:hover {
+  background: #fff5f5;
+  border-color: #ffb3b3;
+}

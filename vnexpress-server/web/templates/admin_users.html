@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Admin Users</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <p><a href="/chat">← Chat</a></p>
+
+  <h1>Quản lý users</h1>
+
+  {{if .Error}}
+    <div class="card" style="color: red;">{{.Error}}</div>
+  {{end}}
+
+  {{if .Success}}
+    <div class="card" style="color: green;">{{.Success}}</div>
+  {{end}}
+
+  <div class="card">
+    <h2>Tạo user mới</h2>
+
+    <form method="post" action="/admin-ui/users">
+      <label>
+        Email
+        <input name="email" type="email" placeholder="user@example.com">
+      </label>
+
+      <br><br>
+
+      <label>
+        Password
+        <input name="password" type="password" placeholder="User123!">
+      </label>
+
+      <br><br>
+
+      <label>
+        Role
+        <select name="role">
+          <option value="USER">USER</option>
+          <option value="ADMIN">ADMIN</option>
+        </select>
+      </label>
+
+      <br><br>
+
+      <button type="submit">Tạo user</button>
+    </form>
+  </div>
+
+  <h2>Danh sách users</h2>
+
+  {{range .Users}}
+    <div class="card">
+      <strong>{{.Email}}</strong>
+      <div>Role: {{.Role}}</div>
+      <div>ID: {{.ID}}</div>
+    </div>
+  {{else}}
+    <p>Chưa có user.</p>
+  {{end}}
+</body>
+</html>

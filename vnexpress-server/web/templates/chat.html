@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>VnExpress Chatbot</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <h1>VnExpress Chatbot</h1>
+
+  <p>
+    {{if eq .CurrentUser.Role "ADMIN"}}
+      <a href="/admin-ui/users">Admin users</a>
+      ·
+    {{end}}
+    <a href="/chat/new">Chat mới</a>
+    ·
+    <a href="/logout">Đăng xuất</a>
+  </p>
+
+  <div class="chat-layout">
+    <aside class="sidebar">
+      <h2>Sessions</h2>
+
+      {{range .Sessions}}
+        <div class="session-card {{if .IsActive}}active{{end}}">
+          <a class="session-title" href="/chat-ui/sessions/{{.ID}}">{{.Title}}</a>
+          <div style="font-size: 12px; color: #666;">ID: {{.ID}}</div>
+
+          <form method="post" action="/chat-ui/sessions/{{.ID}}/delete">
+            <button class="delete-button" type="submit" onclick="return confirm('Xóa chat session này?')">
+              Xóa
+            </button>
+          </form>
+        </div>
+      {{else}}
+        <p>Chưa có session.</p>
+      {{end}}
+    </aside>
+
+    <main>
+      <form class="chat-form" method="post" action="/chat/messages">
+        <textarea name="content" rows="4" placeholder="Ví dụ: Tôi muốn đọc tin mới nhất"></textarea>
+        <br><br>
+        <button type="submit">Gửi</button>
+      </form>
+
+      <h2>Hội thoại</h2>
+
+      <div class="chat-box">
+        {{range .Messages}}
+          <div class="chat-message {{.Role}}">
+            <div class="chat-role">{{.RoleLabel}}</div>
+            <div class="chat-content">{{.ContentHTML}}</div>
+          </div>
+        {{else}}
+          <p>Chưa có tin nhắn.</p>
+        {{end}}
+      </div>
+    </main>
+  </div>
+</body>
+</html>
