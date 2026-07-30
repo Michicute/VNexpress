@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Analytics</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="analytics-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Admin dashboard</p>
+      <h1>Analytics</h1>
+    </div>
+
+    <nav class="top-nav" aria-label="Điều hướng">
+      <a href="/chat">Chat</a>
+      <a href="/logout">Đăng xuất</a>
+    </nav>
+  </header>
+
+  <section class="analytics-toolbar" aria-label="Bộ lọc analytics">
+    <div>
+      <h2>Bộ lọc</h2>
+      <p id="analyticsStatus">Đang tải dữ liệu 15 phút gần nhất...</p>
+    </div>
+
+    <div class="toolbar-actions">
+      <div class="segmented-control" role="group" aria-label="Khoảng thời gian">
+        <button class="active" type="button" data-minutes="15">15 phút</button>
+        <button type="button" data-minutes="60">60 phút</button>
+        <button type="button" data-minutes="1440">24 giờ</button>
+      </div>
+      <button class="secondary-button" type="button" id="refreshButton">Refresh</button>
+    </div>
+  </section>
+
+  <section class="analytics-grid" aria-label="Tổng quan">
+    <article class="metric-card">
+      <span>Total crawled</span>
+      <strong id="totalCrawled">0</strong>
+    </article>
+
+    <article class="metric-card">
+      <span>Total saved</span>
+      <strong id="totalSaved">0</strong>
+    </article>
+
+    <article class="metric-card">
+      <span>Event count</span>
+      <strong id="eventCount">0</strong>
+    </article>
+  </section>
+
+  <section class="analytics-panel">
+    <div class="section-header">
+      <div>
+        <h2>By minute</h2>
+        <p>Dữ liệu crawl bài viết theo từng phút và chuyên mục.</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="analytics-table">
+        <thead>
+          <tr>
+            <th>Minute</th>
+            <th>Category</th>
+            <th>Total crawled</th>
+            <th>Total saved</th>
+            <th>Event count</th>
+          </tr>
+        </thead>
+        <tbody id="byMinuteBody">
+          <tr>
+            <td colspan="5">Đang tải...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <script>
+    let selectedMinutes = 15;
+
+    function formatTime(value) {
+      return value || "";
+    }
+
+    async function fetchJSON(url) {
+      const response = await fetch(url, {
+        headers: {
+          "Accept": "application/json"
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error("Request failed: " + response.status);
+      }
+
+      return response.json();
+    }
+
+    async function loadOverview() {
+      const data = await fetchJSON("/analytics/articles/overview?minutes=" + selectedMinutes);
+      const items = data.items || [];
+
+      const totals = items.reduce((acc, item) => {
+        acc.totalCrawled += item.totalCrawled || 0;
+        acc.totalSaved += item.totalSaved || 0;
+        acc.eventCount += item.eventCount || 0;
+        return acc;
+      }, {
+        totalCrawled: 0,
+        totalSaved: 0,
+        eventCount: 0
+      });
+
+      document.getElementById("totalCrawled").textContent = totals.totalCrawled.toLocaleString("vi-VN");
+      document.getElementById("totalSaved").textContent = totals.totalSaved.toLocaleString("vi-VN");
+      document.getElementById("eventCount").textContent = totals.eventCount.toLocaleString("vi-VN");
+    }
+
+    async function loadByMinute() {
+      const data = await fetchJSON("/analytics/articles/by-minute?minutes=" + selectedMinutes + "&limit=60");
+      const items = data.items || [];
+      const body = document.getElementById("byMinuteBody");
+
+      if (items.length === 0) {
+        body.innerHTML = '<tr><td colspan="5">Chưa có dữ liệu.</td></tr>';
+        return;
+      }
+
+      body.innerHTML = items.map((item) => {
+        return `
+          <tr>
+            <td>${formatTime(item.minuteTime)}</td>
+            <td>${item.category}</td>
+            <td>${Number(item.totalCrawled || 0).toLocaleString("vi-VN")}</td>
+            <td>${Number(item.totalSaved || 0).toLocaleString("vi-VN")}</td>
+            <td>${Number(item.eventCount || 0).toLocaleString("vi-VN")}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function loadDashboard() {
+      const body = document.getElementById("byMinuteBody");
+      const status = document.getElementById("analyticsStatus");
+      body.innerHTML = '<tr><td colspan="5">Đang tải...</td></tr>';
+      status.textContent = "Đang tải dữ liệu " + selectedMinutesLabel() + " gần nhất...";
+
+      try {
+        await Promise.all([
+          loadOverview(),
+          loadByMinute()
+        ]);
+        status.textContent = "Đã cập nhật dữ liệu " + selectedMinutesLabel() + " gần nhất.";
+      } catch (error) {
+        body.innerHTML = '<tr><td colspan="5">Không tải được analytics.</td></tr>';
+        status.textContent = "Không tải được analytics. Hãy thử refresh lại.";
+        console.error(error);
+      }
+    }
+
+    function selectedMinutesLabel() {
+      if (selectedMinutes === 1440) {
+        return "24 giờ";
+      }
+      return selectedMinutes + " phút";
+    }
+
+    document.querySelectorAll("[data-minutes]").forEach((button) => {
+      button.addEventListener("click", () => {
+        selectedMinutes = Number(button.dataset.minutes);
+        document.querySelectorAll("[data-minutes]").forEach((item) => {
+          item.classList.toggle("active", item === button);
+        });
+        loadDashboard();
+      });
+    });
+
+    document.getElementById("refreshButton").addEventListener("click", loadDashboard);
+
+    loadDashboard();
+  </script>
+</body>
+</html>

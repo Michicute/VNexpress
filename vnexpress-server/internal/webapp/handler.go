@@ -492,3 +492,16 @@ func roleLabel(role string) string {
 		return role
 	}
 }
+
+func (h *Handler) GetAnalyticPage(w http.ResponseWriter, r *http.Request) {
+	user, ok := h.currentUser(r)
+	if !ok {
+		http.Redirect(w, r, "/login", http.StatusFound)
+		return
+	}
+	if user.Role != "ADMIN" {
+		http.Error(w, "Forbidden", http.StatusForbidden)
+		return
+	}
+	_ = h.templates.ExecuteTemplate(w, "analytics.html", nil)
+}

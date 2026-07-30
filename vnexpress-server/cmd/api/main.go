@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"strings"
 
+	"github.com/Michicute/VNexpress/internal/analytics"
 	articlesModule "github.com/Michicute/VNexpress/internal/articles"
 	"github.com/Michicute/VNexpress/internal/auth"
 	"github.com/Michicute/VNexpress/internal/chat"
@@ -14,6 +16,7 @@ import (
 	"github.com/Michicute/VNexpress/internal/database"
 	"github.com/Michicute/VNexpress/internal/database/sqlc"
 	"github.com/Michicute/VNexpress/internal/httpserver"
+	"github.com/Michicute/VNexpress/internal/kafka"
 	"github.com/Michicute/VNexpress/internal/llm"
 	"github.com/Michicute/VNexpress/internal/tools"
 	"github.com/Michicute/VNexpress/internal/users"
@@ -38,14 +41,35 @@ func Main() {
 	articleService := articlesModule.NewService(queries)
 	vnCrawler := crawler.NewVnExpressCrawler()
 	articlesHandler := articlesModule.NewHandler(articleService, vnCrawler)
-	articleTools := tools.NewArticleTools(articleService, vnCrawler)
+	brokers := strings.Split(cfg.Kafka_Broker, ",")
+	article_Topic := cfg.Kafka_Article_Topic
+	kafkaWriter, err := kafka.NewWriter(kafka.Config{
+		Brokers: brokers,
+	})
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer kafkaWriter.Close()
+	articleTools := tools.NewArticleTools(articleService, vnCrawler, kafkaWriter, article_Topic)
 	toolRunner := tools.NewRunner(articleTools)
 	llmClient := llm.NewOpenAIClient(cfg.OpenAIAPIKey, cfg.OpenAIModel)
 	chatService := chat.NewService(queries, llmClient, toolRunner)
 	chatHandler := chat.NewHandler(chatService)
 	webHandler := webapp.NewHandler(authService, authUserService, chatService)
+	clickhouseConn, err := analytics.ConnectClickHouse(ctx, analytics.ClickHouseConfig{
+		Addr:     cfg.ClickHouseAddr,
+		Database: cfg.ClickHouseDatabase,
+		Username: cfg.ClickHouseUser,
+		Password: cfg.ClickHousePassword,
+	})
+	if err != nil {
+		log.Fatal(err)
+	}
+	analyticsService := analytics.NewService(clickhouseConn)
+	analyticsHandler := analytics.NewAnalyticsHandler(analyticsService)
+	defer clickhouseConn.Close()
 
-	router := httpserver.NewRouter(authService, authHandler, usersHandler, articlesHandler, chatHandler, webHandler)
+	router := httpserver.NewRouter(authService, authHandler, usersHandler, articlesHandler, chatHandler, webHandler, analyticsHandler)
 
 	address := ":" + cfg.Port
 

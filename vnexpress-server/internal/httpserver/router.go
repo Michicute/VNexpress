@@ -3,6 +3,7 @@ package httpserver
 import (
 	"net/http"
 
+	"github.com/Michicute/VNexpress/internal/analytics"
 	articlesModule "github.com/Michicute/VNexpress/internal/articles"
 	"github.com/Michicute/VNexpress/internal/auth"
 	"github.com/Michicute/VNexpress/internal/chat"
@@ -17,6 +18,7 @@ func NewRouter(
 	articlesHandler *articlesModule.Handler,
 	chatHandler *chat.Handler,
 	webHandler *webapp.Handler,
+	analyticsHandler *analytics.AnalyticsHandler,
 ) http.Handler {
 	mux := http.NewServeMux()
 
@@ -66,5 +68,8 @@ func NewRouter(
 	mux.HandleFunc("GET /chat/new", webHandler.ChatNew)
 	mux.HandleFunc("GET /chat-ui/sessions/", webHandler.ChatSwitchSession)
 	mux.HandleFunc("POST /chat-ui/sessions/{id}/delete", webHandler.ChatDeleteSession)
+	mux.HandleFunc("GET /analytics/articles/overview", webHandler.RequireWebAuth(analyticsHandler.Overview))
+	mux.HandleFunc("GET /analytics/articles/by-minute", webHandler.RequireWebAuth(analyticsHandler.ByMinute))
+	mux.HandleFunc("GET /analytics", webHandler.RequireWebAuth(webHandler.GetAnalyticPage))
 	return mux
 }

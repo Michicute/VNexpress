@@ -4,6 +4,7 @@ body {
   margin: 40px auto;
   padding: 0 20px;
   color: #222;
+  background: #fff;
 }
 
 input, textarea, button {
@@ -20,6 +21,10 @@ input, textarea {
 button {
   padding: 10px 14px;
   cursor: pointer;
+  border: 1px solid #d9dde7;
+  border-radius: 6px;
+  background: #fff;
+  color: #202124;
 }
 
 .card {
@@ -120,4 +125,257 @@ button {
 .delete-button:hover {
   background: #fff5f5;
   border-color: #ffb3b3;
+}
+
+.chat-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 24px;
+}
+
+.chat-nav a {
+  border: 1px solid #d9dde7;
+  border-radius: 6px;
+  color: #0b57d0;
+  font-weight: bold;
+  padding: 9px 12px;
+  text-decoration: none;
+}
+
+.chat-nav a:hover {
+  background: #f5f8ff;
+  border-color: #b9c9f2;
+}
+
+.analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.analytics-table th,
+.analytics-table td {
+  border-bottom: 1px solid #eee;
+  padding: 10px;
+  text-align: left;
+}
+
+.analytics-table th {
+  background: #f7f7f7;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.page-header h1 {
+  margin: 4px 0 0;
+  font-size: 34px;
+}
+
+.eyebrow {
+  margin: 0;
+  color: #6b7280;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.top-nav {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.top-nav a {
+  border: 1px solid #d9dde7;
+  border-radius: 6px;
+  color: #0b57d0;
+  font-weight: bold;
+  padding: 9px 12px;
+  text-decoration: none;
+}
+
+.top-nav a:hover {
+  background: #f5f8ff;
+  border-color: #b9c9f2;
+}
+
+.analytics-page {
+  max-width: 1120px;
+  background:
+    linear-gradient(180deg, #f6f8fb 0, #fff 280px);
+}
+
+.analytics-toolbar,
+.analytics-panel,
+.metric-card {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #e2e7f0;
+  border-radius: 8px;
+  box-shadow: 0 10px 28px rgba(33, 43, 54, 0.07);
+}
+
+.analytics-toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  align-items: center;
+  padding: 18px;
+  margin-bottom: 18px;
+}
+
+.analytics-toolbar h2,
+.analytics-panel h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.analytics-toolbar p,
+.section-header p {
+  color: #667085;
+  margin: 6px 0 0;
+}
+
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.segmented-control {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #d9dde7;
+  border-radius: 8px;
+  background: #f7f9fc;
+}
+
+.segmented-control button {
+  min-width: 78px;
+  border: 0;
+  background: transparent;
+  color: #344054;
+}
+
+.segmented-control button.active {
+  background: #0b57d0;
+  color: #fff;
+}
+
+.secondary-button:hover,
+.segmented-control button:hover {
+  background: #eef4ff;
+}
+
+.segmented-control button.active:hover {
+  background: #0b57d0;
+}
+
+.metric-card {
+  padding: 18px;
+  min-height: 112px;
+}
+
+.metric-card span {
+  display: block;
+  color: #667085;
+  font-size: 13px;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.metric-card strong {
+  display: block;
+  margin-top: 14px;
+  font-size: 36px;
+  line-height: 1;
+}
+
+.analytics-panel {
+  margin-top: 18px;
+  overflow: hidden;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px;
+  border-bottom: 1px solid #e2e7f0;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.analytics-table th,
+.analytics-table td {
+  white-space: nowrap;
+}
+
+.analytics-table th {
+  color: #475467;
+  font-size: 13px;
+  text-transform: uppercase;
+}
+
+.analytics-table td {
+  background: #fff;
+}
+
+.analytics-table tbody tr:hover td {
+  background: #f8fbff;
+}
+
+@media (max-width: 760px) {
+  body {
+    margin: 24px auto;
+  }
+
+  .chat-layout,
+  .analytics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    border-right: 0;
+    border-bottom: 1px solid #eee;
+    padding-right: 0;
+    padding-bottom: 16px;
+  }
+
+  .page-header,
+  .analytics-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .toolbar-actions,
+  .segmented-control {
+    width: 100%;
+  }
+
+  .segmented-control button {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .secondary-button {
+    width: 100%;
+  }
 }

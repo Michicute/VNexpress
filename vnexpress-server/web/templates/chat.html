@@ -8,15 +8,14 @@
 <body>
   <h1>VnExpress Chatbot</h1>
 
-  <p>
+  <nav class="chat-nav" aria-label="Điều hướng chat">
     {{if eq .CurrentUser.Role "ADMIN"}}
       <a href="/admin-ui/users">Admin users</a>
-      ·
+      <a href="/analytics">Analytics</a>
     {{end}}
     <a href="/chat/new">Chat mới</a>
-    ·
     <a href="/logout">Đăng xuất</a>
-  </p>
+  </nav>
 
   <div class="chat-layout">
     <aside class="sidebar">

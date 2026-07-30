@@ -5,11 +5,18 @@ import (
 )
 
 type Config struct {
-	Port         string
-	DatabaseURL  string
-	JWTSecret    string
-	OpenAIAPIKey string
-	OpenAIModel  string
+	Port                string
+	DatabaseURL         string
+	JWTSecret           string
+	OpenAIAPIKey        string
+	OpenAIModel         string
+	Kafka_Broker        string
+	Kafka_Article_Topic string
+	Kafka_Chat_Topic    string
+	ClickHouseAddr      string
+	ClickHouseDatabase  string
+	ClickHouseUser      string
+	ClickHousePassword  string
 }
 
 func Load() Config {
@@ -35,11 +42,49 @@ func Load() Config {
 		openAIModel = "gpt-4.1-mini"
 	}
 
+	kafka_Brokers := os.Getenv("KAFKA_BROKERS")
+	if kafka_Brokers == "" {
+		kafka_Brokers = "localhost:9092"
+	}
+
+	kafka_Article_Topic := os.Getenv("KAFKA_ARTICLE_TOPIC")
+	if kafka_Article_Topic == "" {
+		kafka_Article_Topic = "articles.events"
+	}
+
+	kafka_Chat_Topic := os.Getenv("KAFKA_CHAT_TOPIC")
+	if kafka_Chat_Topic == "" {
+		kafka_Chat_Topic = "chat.events"
+	}
+	ClickHouseAddr := os.Getenv("CLICKHOUSE_ADDRESS")
+	if ClickHouseAddr == "" {
+		ClickHouseAddr = "localhost:9000"
+	}
+	ClickHouseDatabase := os.Getenv("CLICKHOUSE_DATABASE")
+	if ClickHouseDatabase == "" {
+		ClickHouseDatabase = "default"
+	}
+	ClickHouseUser := os.Getenv("CLICKHOUSE_USER")
+	if ClickHouseUser == "" {
+		ClickHouseUser = "default"
+	}
+	ClickHousePassword := os.Getenv("CLICKHOUSE_PASSWORD")
+	if ClickHousePassword == "" {
+		ClickHousePassword = "default"
+	}
+
 	return Config{
-		Port:         port,
-		DatabaseURL:  databaseURL,
-		JWTSecret:    jwtSecret,
-		OpenAIAPIKey: openAIAPIKey,
-		OpenAIModel:  openAIModel,
+		Port:                port,
+		DatabaseURL:         databaseURL,
+		JWTSecret:           jwtSecret,
+		OpenAIAPIKey:        openAIAPIKey,
+		OpenAIModel:         openAIModel,
+		Kafka_Broker:        kafka_Brokers,
+		Kafka_Article_Topic: kafka_Article_Topic,
+		Kafka_Chat_Topic:    kafka_Chat_Topic,
+		ClickHouseAddr:      ClickHouseAddr,
+		ClickHouseDatabase:  ClickHouseDatabase,
+		ClickHouseUser:      ClickHouseUser,
+		ClickHousePassword:  ClickHousePassword,
 	}
 }

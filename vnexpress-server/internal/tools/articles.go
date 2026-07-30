@@ -5,21 +5,27 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/Michicute/VNexpress/internal/analytics"
 	"github.com/Michicute/VNexpress/internal/articles"
 	"github.com/Michicute/VNexpress/internal/crawler"
 	"github.com/Michicute/VNexpress/internal/database/sqlc"
+	"github.com/Michicute/VNexpress/internal/kafka"
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type ArticleTools struct {
 	articleService *articles.Service
 	vnCrawler      *crawler.VnExpressCrawler
+	kafkaWriter    *kafka.Writer
+	articleTopic   string
 }
 
-func NewArticleTools(articleService *articles.Service, vnCrawler *crawler.VnExpressCrawler) *ArticleTools {
+func NewArticleTools(articleService *articles.Service, vnCrawler *crawler.VnExpressCrawler, kafkaWriter *kafka.Writer, articleTopic string) *ArticleTools {
 	return &ArticleTools{
 		articleService: articleService,
 		vnCrawler:      vnCrawler,
+		kafkaWriter:    kafkaWriter,
+		articleTopic:   articleTopic,
 	}
 }
 
@@ -84,6 +90,24 @@ func (t *ArticleTools) CrawlLatestArticles(ctx context.Context, args CrawlLatest
 
 	if saved == nil {
 		saved = []sqlc.Article{}
+	}
+
+	event := analytics.NewArticleCrawledEvent(
+		"vnexpress",
+		"latest",
+		len(selected),
+		len(saved),
+		int(args.Limit),
+	)
+
+	err = t.kafkaWriter.WriteJSON(
+		ctx,
+		t.articleTopic,
+		analytics.EventTypeArticlesCrawled,
+		event,
+	)
+	if err != nil {
+		return SearchArticlesResult{}, err
 	}
 
 	return SearchArticlesResult{
