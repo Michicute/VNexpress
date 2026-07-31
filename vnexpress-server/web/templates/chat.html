@@ -3,7 +3,12 @@
 <head>
   <meta charset="utf-8">
   <title>VnExpress Chatbot</title>
-  <link rel="stylesheet" href="/static/styles.css?v=20260731-chat-typing">
+  <script>
+    if ("scrollRestoration" in history) {
+      history.scrollRestoration = "manual";
+    }
+  </script>
+  <link rel="stylesheet" href="/static/styles.css?v=20260731-chat-sidebar">
 </head>
 <body class="chat-page">
   <main class="chat-app">
@@ -17,7 +22,7 @@
       </div>
 
       <nav class="chat-nav" aria-label="Điều hướng chat">
-        <a class="primary-nav-link" href="/chat/new">Chat mới</a>
+        <a class="primary-nav-link" href="/chat">Chat</a>
         <a href="/read-history">Bài đã đọc</a>
         {{if eq .CurrentUser.Role "ADMIN"}}
           <a href="/analytics">Analytics</a>
@@ -27,7 +32,10 @@
       </nav>
 
       <div class="sidebar-section">
-        <h2>Sessions</h2>
+        <div class="session-header">
+          <h2>Sessions</h2>
+          <a class="new-session-button" href="/chat/new" aria-label="Tạo chat mới">+</a>
+        </div>
         <div class="session-list">
           {{range .Sessions}}
             <article class="session-card {{if .IsActive}}active{{end}}">
@@ -56,8 +64,8 @@
         <span class="pill">{{.CurrentUser.Role}}</span>
       </header>
 
-      <div class="chat-scroll" id="chatScroll">
-        <div class="chat-box" id="chatBox">
+      <div class="chat-scroll is-booting" id="chatScroll">
+        <div class="chat-box" id="chatBox" data-greeting="Chào bạn. Tôi là trợ lí giúp bạn đọc báo. Tôi có thể giúp gì cho bạn?">
           {{range .Messages}}
             <article class="chat-message {{.Role}}">
               <div class="chat-role">{{.RoleLabel}}</div>
@@ -91,6 +99,25 @@
         return;
       }
       chatScroll.scrollTop = chatScroll.scrollHeight;
+    }
+
+    function revealChat() {
+      if (!chatScroll) {
+        return;
+      }
+
+      chatScroll.classList.remove("is-booting");
+      chatScroll.classList.add("is-ready");
+    }
+
+    function settleAtLatest() {
+      if (!chatScroll) {
+        return;
+      }
+
+      chatScroll.style.scrollBehavior = "auto";
+      scrollToLatest();
+      revealChat();
     }
 
     function resizeComposer() {
@@ -132,6 +159,44 @@
 
       userMessage.append(role, messageContent);
       chatBox.appendChild(userMessage);
+    }
+
+    function showGreetingMessage() {
+      if (!chatBox || !chatBox.querySelector(".empty-state")) {
+        return;
+      }
+
+      const content = chatBox.dataset.greeting || "";
+      if (content === "") {
+        return;
+      }
+
+      removeEmptyState();
+
+      const greetingMessage = document.createElement("article");
+      greetingMessage.className = "chat-message assistant greeting-message";
+
+      const role = document.createElement("div");
+      role.className = "chat-role";
+      role.textContent = "Assistant";
+
+      const messageContent = document.createElement("div");
+      messageContent.className = "chat-content";
+      greetingMessage.append(role, messageContent);
+      chatBox.appendChild(greetingMessage);
+
+      let index = 0;
+      const typeNext = () => {
+        messageContent.textContent = content.slice(0, index);
+        scrollToLatest();
+        index += 1;
+
+        if (index <= content.length) {
+          window.setTimeout(typeNext, 18);
+        }
+      };
+
+      window.setTimeout(typeNext, 120);
     }
 
     function prepareMessagePayload(content) {
@@ -179,8 +244,14 @@
       requestAnimationFrame(scrollToLatest);
     }
 
-    window.addEventListener("load", scrollToLatest);
-    requestAnimationFrame(scrollToLatest);
+    function initializeChatView() {
+      showGreetingMessage();
+      settleAtLatest();
+      requestAnimationFrame(scrollToLatest);
+    }
+
+    window.addEventListener("load", initializeChatView);
+    requestAnimationFrame(initializeChatView);
 
     if (chatInput) {
       chatInput.addEventListener("keydown", (event) => {

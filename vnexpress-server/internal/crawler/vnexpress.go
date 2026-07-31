@@ -149,6 +149,65 @@ func (c *VnExpressCrawler) FetchArticleContent(ctx context.Context, articleURL s
 		contentSelection = doc.Find("div.fck_detail")
 	}
 
+	contentSelection.Find("img").Each(func(i int, img *goquery.Selection) {
+		src, exists := img.Attr("data-src")
+		if !exists || strings.TrimSpace(src) == "" {
+			src, exists = img.Attr("data-original")
+		}
+		if !exists || strings.TrimSpace(src) == "" {
+			src, _ = img.Attr("src")
+		}
+
+		src = strings.TrimSpace(src)
+		if strings.HasPrefix(src, "//") {
+			src = "https:" + src
+		}
+
+		if src != "" && !strings.HasPrefix(src, "data:") {
+			img.RemoveAttr("style")
+			img.RemoveAttr("class")
+			img.RemoveAttr("intrinsicsize")
+			img.RemoveAttr("data-ll-status")
+			img.SetAttr("src", src)
+			img.SetAttr("loading", "lazy")
+		}
+		srcset, exists := img.Attr("data-srcset")
+		if !exists || strings.TrimSpace(srcset) == "" {
+			srcset, _ = img.Attr("srcset")
+		}
+
+		srcset = strings.TrimSpace(srcset)
+		if strings.HasPrefix(srcset, "//") {
+			srcset = "https:" + srcset
+		}
+
+		if srcset != "" {
+			img.SetAttr("srcset", srcset)
+			img.RemoveAttr("data-srcset")
+		}
+	})
+
+	contentSelection.Find("source").Each(func(i int, source *goquery.Selection) {
+		srcset, exists := source.Attr("data-srcset")
+		if !exists || strings.TrimSpace(srcset) == "" {
+			srcset, _ = source.Attr("srcset")
+		}
+
+		srcset = strings.TrimSpace(srcset)
+		if strings.HasPrefix(srcset, "//") {
+			srcset = "https:" + srcset
+		}
+
+		if srcset != "" {
+			source.SetAttr("srcset", srcset)
+			source.RemoveAttr("data-srcset")
+		}
+	})
+
+	contentSelection.Find("figure, .picture, .fig-picture, .item_slide_show, .block_thumb_slide_show").Each(func(i int, wrapper *goquery.Selection) {
+		wrapper.RemoveAttr("style")
+	})
+
 	cleanHTML, err := contentSelection.Html()
 	if err != nil {
 		return ArticleContent{}, err

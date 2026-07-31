@@ -46,6 +46,10 @@ func (h *Handler) ReadPage(w http.ResponseWriter, r *http.Request) {
 		event,
 	)
 
+	if err != nil {
+		return
+	}
+
 	user, ok := auth.GetCurrentUser(r)
 	if ok {
 		_ = h.service.RecordUserArticleRead(r.Context(), user.ID, result.Article.ID)
@@ -96,10 +100,42 @@ func (h *Handler) ReadPage(w http.ResponseWriter, r *http.Request) {
       font-size: 34px;
       line-height: 1.25;
     }
-    img {
-      max-width: 100%%;
-      height: auto;
-    }
+    article img {
+		position: static !important;
+		display: block;
+		max-width: 100%%;
+		width: 100%%;
+		height: auto !important;
+		max-height: none !important;
+		margin: 16px auto;
+		object-fit: contain;
+	}
+
+	figure,
+		.picture,
+		.fig-picture {
+		position: static !important;
+		display: block;
+		width: 100%%;
+	}
+	article figure,
+	article .picture,
+	article .fig-picture,
+	article .item_slide_show,
+	article .block_thumb_slide_show {
+		position: static !important;
+		display: block !important;
+		width: 100%% !important;
+		height: auto !important;
+		margin: 20px 0;
+	}
+	article figcaption,
+	article .Image,
+	article .desc_cation {
+		color: #666;
+		font-size: 14px;
+		line-height: 1.5;
+	}
     .meta {
       color: #666;
       margin-bottom: 24px;

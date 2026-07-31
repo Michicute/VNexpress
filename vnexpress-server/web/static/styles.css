@@ -569,12 +569,41 @@ button:hover,
   overflow: auto;
 }
 
+.session-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
 .sidebar-section h2 {
-  margin: 0 0 10px;
+  margin: 0;
   color: #cbd5e1;
   font-size: 13px;
   font-weight: 900;
   text-transform: uppercase;
+}
+
+.new-session-button {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  background: #172033;
+  color: #dbeafe;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.new-session-button:hover {
+  border-color: #60a5fa;
+  background: #1d4ed8;
+  color: #fff;
 }
 
 .session-list {
@@ -645,7 +674,16 @@ button:hover,
 .chat-scroll {
   min-height: 0;
   overflow-y: auto;
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
+}
+
+.chat-scroll.is-booting {
+  opacity: 0;
+}
+
+.chat-scroll.is-ready {
+  opacity: 1;
+  transition: opacity 120ms ease;
 }
 
 .chat-box {
@@ -679,6 +717,10 @@ button:hover,
 .chat-message.assistant {
   align-self: flex-start;
   background: #fff;
+}
+
+.greeting-message {
+  animation: greetingEnter 360ms ease-out;
 }
 
 .chat-message.assistant::before,
@@ -805,6 +847,18 @@ button:hover,
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes greetingEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
 
