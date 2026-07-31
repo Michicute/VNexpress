@@ -149,6 +149,18 @@ func (t *ArticleTools) GetArticleContent(ctx context.Context, args GetArticleCon
 		}
 
 		result.Content = content
+
+		event := analytics.NewContentCrawledEvent(
+			"vnexpress",
+			"latest",
+			result.Article.ID,
+		)
+		err = t.kafkaWriter.WriteJSON(
+			ctx,
+			t.articleTopic,
+			analytics.EventTypeContentsCrawled,
+			event,
+		)
 	}
 
 	return GetArticleContentResult{

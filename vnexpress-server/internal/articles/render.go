@@ -7,8 +7,15 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/Michicute/VNexpress/internal/analytics"
+	"github.com/Michicute/VNexpress/internal/auth"
 	"github.com/Michicute/VNexpress/internal/respond"
 )
+
+type UpsertUserArticleReadParams struct {
+	UserID    int64 `json:"user_id"`
+	ArticleID int64 `json:"article_id"`
+}
 
 func (h *Handler) ReadPage(w http.ResponseWriter, r *http.Request) {
 	idText := strings.TrimPrefix(r.URL.Path, "/read/articles/")
@@ -23,6 +30,28 @@ func (h *Handler) ReadPage(w http.ResponseWriter, r *http.Request) {
 	result, hasContent, err := h.service.GetWithContent(r.Context(), id)
 	if err != nil {
 		http.Error(w, "article not found", http.StatusNotFound)
+		return
+	}
+
+	event := analytics.NewContentViewedEvent(
+		"vnexpress",
+		"latest",
+		result.Article.ID,
+	)
+
+	err = h.kafkaWriter.WriteJSON(
+		r.Context(),
+		h.topic,
+		analytics.EventTypeContentsViewed,
+		event,
+	)
+
+	user, ok := auth.GetCurrentUser(r)
+	if ok {
+		_ = h.service.RecordUserArticleRead(r.Context(), user.ID, result.Article.ID)
+	}
+
+	if !ok {
 		return
 	}
 

@@ -63,3 +63,35 @@ func (h *AnalyticsHandler) ByMinute(w http.ResponseWriter, r *http.Request) {
 		"items": items,
 	})
 }
+
+func (h *AnalyticsHandler) ContentCrawl(w http.ResponseWriter, r *http.Request) {
+	minutes := parseIntQuery(r, "minutes", 15)
+
+	items, err := h.service.ListContentCrawl(r.Context(), minutes)
+	if err != nil {
+		respond.WriteJSON(w, http.StatusInternalServerError, map[string]string{
+			"error": "failed to load analytics by minute",
+		})
+		return
+	}
+
+	respond.WriteJSON(w, http.StatusOK, map[string]any{
+		"items": items,
+	})
+}
+
+func (h *AnalyticsHandler) ContentView(w http.ResponseWriter, r *http.Request) {
+	minutes := parseIntQuery(r, "minutes", 15)
+
+	items, err := h.service.ListContentView(r.Context(), minutes)
+	if err != nil {
+		respond.WriteJSON(w, http.StatusInternalServerError, map[string]string{
+			"error": "failed to load analytics by minute",
+		})
+		return
+	}
+
+	respond.WriteJSON(w, http.StatusOK, map[string]any{
+		"items": items,
+	})
+}

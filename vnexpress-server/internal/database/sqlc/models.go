@@ -58,3 +58,12 @@ type User struct {
 	CreatedAt    pgtype.Timestamptz `json:"created_at"`
 	UpdatedAt    pgtype.Timestamptz `json:"updated_at"`
 }
+
+type UserArticleRead struct {
+	ID          int64              `json:"id"`
+	UserID      int64              `json:"user_id"`
+	ArticleID   int64              `json:"article_id"`
+	FirstReadAt pgtype.Timestamptz `json:"first_read_at"`
+	LastReadAt  pgtype.Timestamptz `json:"last_read_at"`
+	ReadCount   int64              `json:"read_count"`
+}

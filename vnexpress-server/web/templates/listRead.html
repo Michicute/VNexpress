@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Bài đã đọc</title>
+  <link rel="stylesheet" href="/static/styles.css?v=20260731-sidebar-full">
+</head>
+<body class="read-history-page">
+  <main class="dashboard-app">
+    <aside class="chat-sidebar dashboard-sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">VN</div>
+        <div>
+          <p class="eyebrow">Reading history</p>
+          <h1>VnExpress</h1>
+        </div>
+      </div>
+
+      <nav class="chat-nav" aria-label="Điều hướng">
+        <a href="/chat">Chat</a>
+        <a class="primary-nav-link" href="/read-history">Bài đã đọc</a>
+        {{if eq .CurrentUser.Role "ADMIN"}}
+          <a href="/analytics">Analytics</a>
+          <a href="/admin-ui/users">Tạo user</a>
+        {{end}}
+        <a href="/logout">Đăng xuất</a>
+      </nav>
+    </aside>
+
+    <section class="dashboard-main">
+    <header class="app-header read-history-hero">
+      <div>
+        <h1>Bài đã đọc</h1>
+      </div>
+    </header>
+
+    <section class="panel read-history-panel">
+      <div class="section-header">
+        <div>
+          <h2>Danh sách bài đã đọc</h2>
+        </div>
+      </div>
+
+      <div class="read-list">
+        {{range .Items}}
+          <article class="read-card">
+            <div class="read-card-main">
+              <a class="read-title" href="/read/articles/{{.ID}}">{{.Title}}</a>
+            </div>
+            <div class="meta-row">
+              {{if .Category.Valid}}
+                <span class="pill">{{.Category.String}}</span>
+              {{end}}
+              <span class="pill">ID: {{.ID}}</span>
+              <span class="pill">Đã đọc: {{.ReadCount}}</span>
+              <span class="pill">Lần cuối: {{.LastReadAt.Time.Format "2006-01-02 15:04"}}</span>
+            </div>
+            <a class="button-link read-again" href="/read/articles/{{.ID}}">Đọc lại</a>
+          </article>
+        {{else}}
+          <div class="empty-state">Bạn chưa đọc bài nào.</div>
+        {{end}}
+      </div>
+    </section>
+    </section>
+  </main>
+</body>
+</html>

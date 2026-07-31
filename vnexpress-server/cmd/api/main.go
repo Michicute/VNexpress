@@ -40,9 +40,9 @@ func Main() {
 	usersHandler := users.NewHandler(queries, authService)
 	articleService := articlesModule.NewService(queries)
 	vnCrawler := crawler.NewVnExpressCrawler()
-	articlesHandler := articlesModule.NewHandler(articleService, vnCrawler)
 	brokers := strings.Split(cfg.Kafka_Broker, ",")
 	article_Topic := cfg.Kafka_Article_Topic
+	topic := cfg.Kafka_Article_Topic
 	kafkaWriter, err := kafka.NewWriter(kafka.Config{
 		Brokers: brokers,
 	})
@@ -50,12 +50,13 @@ func Main() {
 		log.Fatal(err)
 	}
 	defer kafkaWriter.Close()
+	articlesHandler := articlesModule.NewHandler(articleService, vnCrawler, kafkaWriter, topic)
 	articleTools := tools.NewArticleTools(articleService, vnCrawler, kafkaWriter, article_Topic)
 	toolRunner := tools.NewRunner(articleTools)
 	llmClient := llm.NewOpenAIClient(cfg.OpenAIAPIKey, cfg.OpenAIModel)
 	chatService := chat.NewService(queries, llmClient, toolRunner)
 	chatHandler := chat.NewHandler(chatService)
-	webHandler := webapp.NewHandler(authService, authUserService, chatService)
+	webHandler := webapp.NewHandler(authService, authUserService, chatService, articleService)
 	clickhouseConn, err := analytics.ConnectClickHouse(ctx, analytics.ClickHouseConfig{
 		Addr:     cfg.ClickHouseAddr,
 		Database: cfg.ClickHouseDatabase,

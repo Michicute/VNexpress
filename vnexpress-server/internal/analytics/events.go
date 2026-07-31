@@ -27,3 +27,43 @@ func NewArticleCrawledEvent(source string, category string, crawledCount int, sa
 		RequestLimit: requestLimit,
 	}
 }
+
+const EventTypeContentsCrawled = "contents_crawled"
+
+type ContentsCrawledEvent struct {
+	EventType  string    `json:"eventType"`
+	ArticleID  int64     `json:"articleID"`
+	Source     string    `json:"source"`
+	Category   string    `json:"category"`
+	OccurredAt time.Time `json:"occurredAt"`
+}
+
+func NewContentCrawledEvent(source string, category string, articleID int64) ContentsCrawledEvent {
+	return ContentsCrawledEvent{
+		EventType:  EventTypeContentsCrawled,
+		ArticleID:  articleID,
+		Source:     source,
+		Category:   category,
+		OccurredAt: time.Now().UTC(),
+	}
+}
+
+const EventTypeContentsViewed = "contents_viewed"
+
+type ContentsViewedEvent struct {
+	EventType  string    `json:"eventType"`
+	ArticleID  int64     `json:"articleID"`
+	Source     string    `json:"source"`
+	Category   string    `json:"category"`
+	OccurredAt time.Time `json:"occurredAt"`
+}
+
+func NewContentViewedEvent(source string, category string, articleID int64) ContentsViewedEvent {
+	return ContentsViewedEvent{
+		EventType:  EventTypeContentsViewed,
+		ArticleID:  articleID,
+		Source:     source,
+		Category:   category,
+		OccurredAt: time.Now().UTC(),
+	}
+}

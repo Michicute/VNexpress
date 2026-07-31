@@ -314,6 +314,87 @@ func (q *Queries) ListArticles(ctx context.Context, arg ListArticlesParams) ([]A
 	return items, nil
 }
 
+const listUserReadArticles = `-- name: ListUserReadArticles :many
+SELECT
+    a.id,
+    a.title,
+    a.summary,
+    a.author,
+    a.source,
+    a.category,
+    a.url,
+    a.published_at,
+    a.crawled_at,
+    a.created_at,
+    a.updated_at,
+    uar.first_read_at,
+    uar.last_read_at,
+    uar.read_count
+FROM user_article_reads uar
+JOIN articles a ON a.id = uar.article_id
+WHERE uar.user_id = $1
+ORDER BY uar.last_read_at DESC
+LIMIT $2 OFFSET $3
+`
+
+type ListUserReadArticlesParams struct {
+	UserID int64 `json:"user_id"`
+	Limit  int32 `json:"limit"`
+	Offset int32 `json:"offset"`
+}
+
+type ListUserReadArticlesRow struct {
+	ID          int64              `json:"id"`
+	Title       string             `json:"title"`
+	Summary     pgtype.Text        `json:"summary"`
+	Author      pgtype.Text        `json:"author"`
+	Source      string             `json:"source"`
+	Category    pgtype.Text        `json:"category"`
+	Url         string             `json:"url"`
+	PublishedAt pgtype.Timestamptz `json:"published_at"`
+	CrawledAt   pgtype.Timestamptz `json:"crawled_at"`
+	CreatedAt   pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt   pgtype.Timestamptz `json:"updated_at"`
+	FirstReadAt pgtype.Timestamptz `json:"first_read_at"`
+	LastReadAt  pgtype.Timestamptz `json:"last_read_at"`
+	ReadCount   int64              `json:"read_count"`
+}
+
+func (q *Queries) ListUserReadArticles(ctx context.Context, arg ListUserReadArticlesParams) ([]ListUserReadArticlesRow, error) {
+	rows, err := q.db.Query(ctx, listUserReadArticles, arg.UserID, arg.Limit, arg.Offset)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListUserReadArticlesRow
+	for rows.Next() {
+		var i ListUserReadArticlesRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Title,
+			&i.Summary,
+			&i.Author,
+			&i.Source,
+			&i.Category,
+			&i.Url,
+			&i.PublishedAt,
+			&i.CrawledAt,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.FirstReadAt,
+			&i.LastReadAt,
+			&i.ReadCount,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const upsertArticle = `-- name: UpsertArticle :one
 INSERT INTO articles (
     title,
@@ -414,6 +495,35 @@ func (q *Queries) UpsertArticleContent(ctx context.Context, arg UpsertArticleCon
 		&i.PlainText,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const upsertUserArticleRead = `-- name: UpsertUserArticleRead :one
+INSERT INTO user_article_reads (user_id, article_id)
+VALUES ($1, $2)
+ON CONFLICT (user_id, article_id)
+DO UPDATE SET
+    last_read_at = now(),
+    read_count = user_article_reads.read_count + 1
+RETURNING id, user_id, article_id, first_read_at, last_read_at, read_count
+`
+
+type UpsertUserArticleReadParams struct {
+	UserID    int64 `json:"user_id"`
+	ArticleID int64 `json:"article_id"`
+}
+
+func (q *Queries) UpsertUserArticleRead(ctx context.Context, arg UpsertUserArticleReadParams) (UserArticleRead, error) {
+	row := q.db.QueryRow(ctx, upsertUserArticleRead, arg.UserID, arg.ArticleID)
+	var i UserArticleRead
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.ArticleID,
+		&i.FirstReadAt,
+		&i.LastReadAt,
+		&i.ReadCount,
 	)
 	return i, err
 }

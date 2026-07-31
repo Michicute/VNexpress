@@ -90,3 +90,34 @@ LIMIT $3;
 SELECT id, title, summary, author, source, category, url, published_at, crawled_at, created_at, updated_at
 FROM articles
 WHERE id = $1;
+
+-- name: UpsertUserArticleRead :one
+INSERT INTO user_article_reads (user_id, article_id)
+VALUES ($1, $2)
+ON CONFLICT (user_id, article_id)
+DO UPDATE SET
+    last_read_at = now(),
+    read_count = user_article_reads.read_count + 1
+RETURNING id, user_id, article_id, first_read_at, last_read_at, read_count;
+
+-- name: ListUserReadArticles :many
+SELECT
+    a.id,
+    a.title,
+    a.summary,
+    a.author,
+    a.source,
+    a.category,
+    a.url,
+    a.published_at,
+    a.crawled_at,
+    a.created_at,
+    a.updated_at,
+    uar.first_read_at,
+    uar.last_read_at,
+    uar.read_count
+FROM user_article_reads uar
+JOIN articles a ON a.id = uar.article_id
+WHERE uar.user_id = $1
+ORDER BY uar.last_read_at DESC
+LIMIT $2 OFFSET $3;

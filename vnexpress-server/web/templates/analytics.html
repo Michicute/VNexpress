@@ -3,81 +3,163 @@
 <head>
   <meta charset="utf-8">
   <title>Analytics</title>
-  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/styles.css?v=20260731-sidebar-full">
 </head>
 <body class="analytics-page">
-  <header class="page-header">
-    <div>
-      <p class="eyebrow">Admin dashboard</p>
-      <h1>Analytics</h1>
-    </div>
-
-    <nav class="top-nav" aria-label="Điều hướng">
-      <a href="/chat">Chat</a>
-      <a href="/logout">Đăng xuất</a>
-    </nav>
-  </header>
-
-  <section class="analytics-toolbar" aria-label="Bộ lọc analytics">
-    <div>
-      <h2>Bộ lọc</h2>
-      <p id="analyticsStatus">Đang tải dữ liệu 15 phút gần nhất...</p>
-    </div>
-
-    <div class="toolbar-actions">
-      <div class="segmented-control" role="group" aria-label="Khoảng thời gian">
-        <button class="active" type="button" data-minutes="15">15 phút</button>
-        <button type="button" data-minutes="60">60 phút</button>
-        <button type="button" data-minutes="1440">24 giờ</button>
+  <main class="dashboard-app">
+    <aside class="chat-sidebar dashboard-sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">VN</div>
+        <div>
+          <p class="eyebrow">Admin dashboard</p>
+          <h1>VnExpress</h1>
+        </div>
       </div>
-      <button class="secondary-button" type="button" id="refreshButton">Refresh</button>
-    </div>
-  </section>
 
-  <section class="analytics-grid" aria-label="Tổng quan">
-    <article class="metric-card">
-      <span>Total crawled</span>
-      <strong id="totalCrawled">0</strong>
-    </article>
+      <nav class="chat-nav" aria-label="Điều hướng">
+        <a href="/chat">Chat</a>
+        <a href="/read-history">Bài đã đọc</a>
+        <a class="primary-nav-link" href="/analytics">Analytics</a>
+        <a href="/admin-ui/users">Tạo user</a>
+        <a href="/logout">Đăng xuất</a>
+      </nav>
+    </aside>
 
-    <article class="metric-card">
-      <span>Total saved</span>
-      <strong id="totalSaved">0</strong>
-    </article>
-
-    <article class="metric-card">
-      <span>Event count</span>
-      <strong id="eventCount">0</strong>
-    </article>
-  </section>
-
-  <section class="analytics-panel">
-    <div class="section-header">
+    <section class="dashboard-main">
+    <header class="app-header analytics-hero">
       <div>
-        <h2>By minute</h2>
-        <p>Dữ liệu crawl bài viết theo từng phút và chuyên mục.</p>
+        <h1>Analytics</h1>
       </div>
-    </div>
+    </header>
 
-    <div class="table-wrap">
-      <table class="analytics-table">
-        <thead>
-          <tr>
-            <th>Minute</th>
-            <th>Category</th>
-            <th>Total crawled</th>
-            <th>Total saved</th>
-            <th>Event count</th>
-          </tr>
-        </thead>
-        <tbody id="byMinuteBody">
-          <tr>
-            <td colspan="5">Đang tải...</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
+    <section class="analytics-toolbar dashboard-toolbar" aria-label="Bộ lọc analytics">
+      <div>
+        <h2>Bộ lọc</h2>
+        <p id="analyticsStatus">Đang tải dữ liệu 15 phút gần nhất...</p>
+      </div>
+
+      <div class="toolbar-actions">
+        <div class="segmented-control" role="group" aria-label="Khoảng thời gian">
+          <button class="active" type="button" data-minutes="15">15 phút</button>
+          <button type="button" data-minutes="60">60 phút</button>
+          <button type="button" data-minutes="1440">24 giờ</button>
+        </div>
+        <button type="button" id="refreshButton">Refresh</button>
+      </div>
+    </section>
+
+    <section class="analytics-grid" aria-label="Tổng quan">
+      <article class="metric-card accent-blue">
+        <span>Article crawled</span>
+        <strong id="totalCrawled">0</strong>
+      </article>
+
+      <article class="metric-card accent-green">
+        <span>Article saved</span>
+        <strong id="totalSaved">0</strong>
+      </article>
+
+      <article class="metric-card accent-slate">
+        <span>Crawl events</span>
+        <strong id="crawlEventCount">0</strong>
+      </article>
+
+      <article class="metric-card accent-teal">
+        <span>Content crawled</span>
+        <strong id="contentCrawlCount">0</strong>
+      </article>
+
+      <article class="metric-card accent-orange">
+        <span>Article reads</span>
+        <strong id="contentViewCount">0</strong>
+      </article>
+
+      <article class="metric-card accent-red">
+        <span>Read articles</span>
+        <strong id="readArticleCount">0</strong>
+      </article>
+    </section>
+
+    <section class="analytics-panel">
+      <div class="section-header">
+        <div>
+          <h2>By minute</h2>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="analytics-table">
+          <thead>
+            <tr>
+              <th>Minute</th>
+              <th>Category</th>
+              <th>Total crawled</th>
+              <th>Total saved</th>
+              <th>Event count</th>
+            </tr>
+          </thead>
+          <tbody id="byMinuteBody">
+            <tr>
+              <td colspan="5">Đang tải...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="analytics-split">
+      <section class="analytics-panel">
+        <div class="section-header">
+          <div>
+            <h2>Content crawl</h2>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="analytics-table">
+            <thead>
+              <tr>
+                <th>Minute</th>
+                <th>Category</th>
+                <th>Article ID</th>
+              </tr>
+            </thead>
+            <tbody id="contentCrawlBody">
+              <tr>
+                <td colspan="3">Đang tải...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="analytics-panel">
+        <div class="section-header">
+          <div>
+            <h2>Article reads</h2>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="analytics-table">
+            <thead>
+              <tr>
+                <th>Article ID</th>
+                <th>Category</th>
+                <th>Reads</th>
+              </tr>
+            </thead>
+            <tbody id="contentViewBody">
+              <tr>
+                <td colspan="3">Đang tải...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+    </section>
+  </main>
 
   <script>
     let selectedMinutes = 15;
@@ -117,7 +199,7 @@
 
       document.getElementById("totalCrawled").textContent = totals.totalCrawled.toLocaleString("vi-VN");
       document.getElementById("totalSaved").textContent = totals.totalSaved.toLocaleString("vi-VN");
-      document.getElementById("eventCount").textContent = totals.eventCount.toLocaleString("vi-VN");
+      document.getElementById("crawlEventCount").textContent = totals.eventCount.toLocaleString("vi-VN");
     }
 
     async function loadByMinute() {
@@ -143,20 +225,76 @@
       }).join("");
     }
 
+    async function loadContentCrawl() {
+      const data = await fetchJSON("/analytics/articles/content-crawl?minutes=" + selectedMinutes);
+      const items = data.items || [];
+      const body = document.getElementById("contentCrawlBody");
+
+      document.getElementById("contentCrawlCount").textContent = items.length.toLocaleString("vi-VN");
+
+      if (items.length === 0) {
+        body.innerHTML = '<tr><td colspan="3">Chưa có dữ liệu.</td></tr>';
+        return;
+      }
+
+      body.innerHTML = items.map((item) => {
+        return `
+          <tr>
+            <td>${formatTime(item.minuteTime)}</td>
+            <td>${item.category}</td>
+            <td>${Number(item.articleID || 0).toLocaleString("vi-VN")}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function loadContentView() {
+      const data = await fetchJSON("/analytics/articles/content-view?minutes=" + selectedMinutes);
+      const items = data.items || [];
+      const body = document.getElementById("contentViewBody");
+      const totalReads = items.reduce((acc, item) => acc + Number(item.eventCount || 0), 0);
+
+      document.getElementById("contentViewCount").textContent = totalReads.toLocaleString("vi-VN");
+      document.getElementById("readArticleCount").textContent = items.length.toLocaleString("vi-VN");
+
+      if (items.length === 0) {
+        body.innerHTML = '<tr><td colspan="3">Chưa có dữ liệu.</td></tr>';
+        return;
+      }
+
+      body.innerHTML = items.map((item) => {
+        return `
+          <tr>
+            <td>${Number(item.articleID || 0).toLocaleString("vi-VN")}</td>
+            <td>${item.category}</td>
+            <td>${Number(item.eventCount || 0).toLocaleString("vi-VN")}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
     async function loadDashboard() {
       const body = document.getElementById("byMinuteBody");
+      const contentCrawlBody = document.getElementById("contentCrawlBody");
+      const contentViewBody = document.getElementById("contentViewBody");
       const status = document.getElementById("analyticsStatus");
       body.innerHTML = '<tr><td colspan="5">Đang tải...</td></tr>';
+      contentCrawlBody.innerHTML = '<tr><td colspan="3">Đang tải...</td></tr>';
+      contentViewBody.innerHTML = '<tr><td colspan="3">Đang tải...</td></tr>';
       status.textContent = "Đang tải dữ liệu " + selectedMinutesLabel() + " gần nhất...";
 
       try {
         await Promise.all([
           loadOverview(),
-          loadByMinute()
+          loadByMinute(),
+          loadContentCrawl(),
+          loadContentView()
         ]);
         status.textContent = "Đã cập nhật dữ liệu " + selectedMinutesLabel() + " gần nhất.";
       } catch (error) {
         body.innerHTML = '<tr><td colspan="5">Không tải được analytics.</td></tr>';
+        contentCrawlBody.innerHTML = '<tr><td colspan="3">Không tải được dữ liệu.</td></tr>';
+        contentViewBody.innerHTML = '<tr><td colspan="3">Không tải được dữ liệu.</td></tr>';
         status.textContent = "Không tải được analytics. Hãy thử refresh lại.";
         console.error(error);
       }

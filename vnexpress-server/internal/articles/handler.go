@@ -6,18 +6,23 @@ import (
 	"strings"
 
 	"github.com/Michicute/VNexpress/internal/crawler"
+	"github.com/Michicute/VNexpress/internal/kafka"
 	"github.com/Michicute/VNexpress/internal/respond"
 )
 
 type Handler struct {
-	service *Service
-	crawler *crawler.VnExpressCrawler
+	service     *Service
+	crawler     *crawler.VnExpressCrawler
+	kafkaWriter *kafka.Writer
+	topic       string
 }
 
-func NewHandler(service *Service, vnCrawler *crawler.VnExpressCrawler) *Handler {
+func NewHandler(service *Service, vnCrawler *crawler.VnExpressCrawler, kafkaWriter *kafka.Writer, topic string) *Handler {
 	return &Handler{
-		service: service,
-		crawler: vnCrawler,
+		service:     service,
+		crawler:     vnCrawler,
+		kafkaWriter: kafkaWriter,
+		topic:       topic,
 	}
 }
 

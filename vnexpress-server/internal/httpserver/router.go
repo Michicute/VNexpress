@@ -70,6 +70,9 @@ func NewRouter(
 	mux.HandleFunc("POST /chat-ui/sessions/{id}/delete", webHandler.ChatDeleteSession)
 	mux.HandleFunc("GET /analytics/articles/overview", webHandler.RequireWebAuth(analyticsHandler.Overview))
 	mux.HandleFunc("GET /analytics/articles/by-minute", webHandler.RequireWebAuth(analyticsHandler.ByMinute))
+	mux.HandleFunc("GET /analytics/articles/content-crawl", webHandler.RequireWebAuth(analyticsHandler.ContentCrawl))
+	mux.HandleFunc("GET /analytics/articles/content-view", webHandler.RequireWebAuth(analyticsHandler.ContentView))
 	mux.HandleFunc("GET /analytics", webHandler.RequireWebAuth(webHandler.GetAnalyticPage))
+	mux.HandleFunc("GET /read-history", webHandler.RequireWebAuth(webHandler.GetListUserReadArticles))
 	return mux
 }

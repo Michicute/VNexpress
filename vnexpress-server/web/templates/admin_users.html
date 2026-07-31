@@ -3,63 +3,91 @@
 <head>
   <meta charset="utf-8">
   <title>Admin Users</title>
-  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/styles.css?v=20260731-sidebar-full">
 </head>
-<body>
-  <p><a href="/chat">← Chat</a></p>
+<body class="admin-page">
+  <main class="dashboard-app">
+    <aside class="chat-sidebar dashboard-sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">VN</div>
+        <div>
+          <p class="eyebrow">Admin</p>
+          <h1>VnExpress</h1>
+        </div>
+      </div>
 
-  <h1>Quản lý users</h1>
+      <nav class="chat-nav" aria-label="Điều hướng">
+        <a href="/chat">Chat</a>
+        <a href="/read-history">Bài đã đọc</a>
+        <a href="/analytics">Analytics</a>
+        <a class="primary-nav-link" href="/admin-ui/users">Tạo user</a>
+        <a href="/logout">Đăng xuất</a>
+      </nav>
+    </aside>
 
-  {{if .Error}}
-    <div class="card" style="color: red;">{{.Error}}</div>
-  {{end}}
+    <section class="dashboard-main">
+    <header class="app-header">
+      <div>
+        <h1>Quản lý users</h1>
+      </div>
+    </header>
 
-  {{if .Success}}
-    <div class="card" style="color: green;">{{.Success}}</div>
-  {{end}}
+    {{if .Error}}
+      <div class="notice error">{{.Error}}</div>
+    {{end}}
 
-  <div class="card">
-    <h2>Tạo user mới</h2>
+    {{if .Success}}
+      <div class="notice success">{{.Success}}</div>
+    {{end}}
 
-    <form method="post" action="/admin-ui/users">
-      <label>
-        Email
-        <input name="email" type="email" placeholder="user@example.com">
-      </label>
+    <div class="admin-grid">
+      <section class="panel">
+        <h2>Tạo user mới</h2>
 
-      <br><br>
+        <form class="form-grid" method="post" action="/admin-ui/users">
+          <label class="form-row">
+            <span>Email</span>
+            <input name="email" type="email" placeholder="user@example.com">
+          </label>
 
-      <label>
-        Password
-        <input name="password" type="password" placeholder="User123!">
-      </label>
+          <label class="form-row">
+            <span>Password</span>
+            <input name="password" type="password" placeholder="User123!">
+          </label>
 
-      <br><br>
+          <label class="form-row">
+            <span>Role</span>
+            <select name="role">
+              <option value="USER">USER</option>
+              <option value="ADMIN">ADMIN</option>
+            </select>
+          </label>
 
-      <label>
-        Role
-        <select name="role">
-          <option value="USER">USER</option>
-          <option value="ADMIN">ADMIN</option>
-        </select>
-      </label>
+          <div class="form-actions">
+            <button class="button-primary" type="submit">Tạo user</button>
+          </div>
+        </form>
+      </section>
 
-      <br><br>
+      <section class="panel">
+        <h2>Danh sách users</h2>
 
-      <button type="submit">Tạo user</button>
-    </form>
-  </div>
-
-  <h2>Danh sách users</h2>
-
-  {{range .Users}}
-    <div class="card">
-      <strong>{{.Email}}</strong>
-      <div>Role: {{.Role}}</div>
-      <div>ID: {{.ID}}</div>
+        <div class="user-list">
+          {{range .Users}}
+            <article class="user-card">
+              <strong>{{.Email}}</strong>
+              <div class="meta-row">
+                <span class="pill">Role: {{.Role}}</span>
+                <span class="pill">ID: {{.ID}}</span>
+              </div>
+            </article>
+          {{else}}
+            <div class="empty-state">Chưa có user.</div>
+          {{end}}
+        </div>
+      </section>
     </div>
-  {{else}}
-    <p>Chưa có user.</p>
-  {{end}}
+    </section>
+  </main>
 </body>
 </html>

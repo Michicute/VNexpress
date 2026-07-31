@@ -7,8 +7,10 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/Michicute/VNexpress/internal/articles"
 	"github.com/Michicute/VNexpress/internal/auth"
 	"github.com/Michicute/VNexpress/internal/chat"
+	"github.com/Michicute/VNexpress/internal/database/sqlc"
 )
 
 type Handler struct {
@@ -16,9 +18,10 @@ type Handler struct {
 	authUserService *auth.UserService
 	chatService     *chat.Service
 	templates       *template.Template
+	articleService  *articles.Service
 }
 
-func NewHandler(authService *auth.Service, authUserService *auth.UserService, chatService *chat.Service) *Handler {
+func NewHandler(authService *auth.Service, authUserService *auth.UserService, chatService *chat.Service, articleService *articles.Service) *Handler {
 	templates := template.Must(template.ParseGlob("web/templates/*.html"))
 
 	return &Handler{
@@ -26,6 +29,7 @@ func NewHandler(authService *auth.Service, authUserService *auth.UserService, ch
 		authUserService: authUserService,
 		chatService:     chatService,
 		templates:       templates,
+		articleService:  articleService,
 	}
 }
 
@@ -57,14 +61,21 @@ func (h *Handler) LoginSubmit(w http.ResponseWriter, r *http.Request) {
 		SameSite: http.SameSiteLaxMode,
 	})
 
-	session, err := h.chatService.CreateSession(r.Context(), result.UserID, "Đọc báo VnExpress")
+	sessions, err := h.chatService.ListSessions(r.Context(), result.UserID)
 	if err != nil {
-		http.Error(w, "failed to create chat session", http.StatusInternalServerError)
+		http.Error(w, "failed to list sessions", http.StatusInternalServerError)
 		return
 	}
-
-	h.setCurrentSessionCookie(w, session.ID)
-
+	if len(sessions) > 0 {
+		h.setCurrentSessionCookie(w, sessions[0].ID)
+	} else {
+		session, err := h.chatService.CreateSession(r.Context(), result.UserID, "Đọc báo VnExpress")
+		if err != nil {
+			http.Error(w, "failed to create chat session", http.StatusInternalServerError)
+			return
+		}
+		h.setCurrentSessionCookie(w, session.ID)
+	}
 	http.Redirect(w, r, "/chat", http.StatusFound)
 }
 
@@ -85,6 +96,11 @@ type messageView struct {
 	RoleLabel   string
 	Content     string
 	ContentHTML template.HTML
+}
+
+type listReadPageData struct {
+	CurrentUser auth.CurrentUser
+	Items       []sqlc.ListUserReadArticlesRow
 }
 
 func (h *Handler) ChatPage(w http.ResponseWriter, r *http.Request) {
@@ -500,8 +516,25 @@ func (h *Handler) GetAnalyticPage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if user.Role != "ADMIN" {
-		http.Error(w, "Forbidden", http.StatusForbidden)
+		http.Error(w, "Forbidden", http.StatusUnauthorized)
 		return
 	}
 	_ = h.templates.ExecuteTemplate(w, "analytics.html", nil)
+}
+
+func (h *Handler) GetListUserReadArticles(w http.ResponseWriter, r *http.Request) {
+	user, ok := h.currentUser(r)
+	if !ok {
+		http.Redirect(w, r, "/login", http.StatusFound)
+		return
+	}
+	items, err := h.articleService.ListUserReadArticles(r.Context(), user.ID, 50, 0)
+	if err != nil {
+		http.Error(w, "Failed to get list articles read", http.StatusInternalServerError)
+		return
+	}
+	_ = h.templates.ExecuteTemplate(w, "listRead.html", listReadPageData{
+		CurrentUser: user,
+		Items:       items,
+	})
 }

@@ -156,3 +156,22 @@ func (s *Service) ListByDateAndCategory(ctx context.Context, category pgtype.Tex
 func (s *Service) GetByID(ctx context.Context, id int64) (sqlc.Article, error) {
 	return s.queries.GetArticleByID(ctx, id)
 }
+
+func (s *Service) RecordUserArticleRead(ctx context.Context, userID int64, articleID int64) error {
+	_, err := s.queries.UpsertUserArticleRead(ctx, sqlc.UpsertUserArticleReadParams{
+		UserID:    userID,
+		ArticleID: articleID,
+	})
+	return err
+}
+
+func (s *Service) ListUserReadArticles(ctx context.Context, userID int64, limit int32, offset int32) ([]sqlc.ListUserReadArticlesRow, error) {
+	return s.queries.ListUserReadArticles(
+		ctx,
+		sqlc.ListUserReadArticlesParams{
+			UserID: userID,
+			Limit:  limit,
+			Offset: offset,
+		},
+	)
+}
